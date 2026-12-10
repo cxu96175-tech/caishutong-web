@@ -1,7 +1,10 @@
+Warning: truncated output (original token count: 48799)
+Total output lines: 1993
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { Home, Dices, Bookmark, RefreshCw, ChevronRight, ChevronDown, Trash2, ArrowLeft, UserRound, Smartphone, Crown, Download, Settings, ShieldCheck, HelpCircle, Info, LogOut, Send, FileText, Database, Mail, Eye, MousePointerClick, Users, Activity, LayoutDashboard, Radio } from 'lucide-react'
+import { Home, Dices, Bookmark, RefreshCw, ChevronRight, ChevronDown, Trash2, ArrowLeft, UserRound, Smartphone, Crown, Download, Settings, ShieldCheck, HelpCircle, Info, LogOut, Send, FileText, Database, Mail, Eye, MousePointerClick, Users, Activity, LayoutDashboard, Radio, X, Play, Pause, Check } from 'lucide-react'
 import { drawSyncInterval, fetchHistory, fetchRecords, gameOrder, generate, games, mergeRecords, readRecordsCache, rules, writeRecordsCache } from './data'
 import { playRules } from './playRules'
 import packageMetadata from '../package.json'
@@ -922,343 +925,7 @@ function TraditionalTrendTable({ game, history, save, initialExpanded = false, i
     {expanded && <><div className="trend-view-tabs" role="tablist" aria-label="走势类型">{trendViewModes.map(([key,label]) => <button type="button" role="tab" aria-selected={trendMode === key} className={trendMode === key ? 'active' : ''} onClick={() => setTrendMode(key)} key={key}>{label}</button>)}</div><div className="trend-fold-controls"><span>横向滑动查看更多号码</span><div className="trend-filter-actions">{trendMode === 'basic' && <><div className="trend-number-style" role="group" aria-label="开奖号码显示样式"><span>号码样式</span><button type="button" aria-pressed={numberStyle === 'ball'} className={numberStyle === 'ball' ? 'active' : ''} onClick={() => setNumberStyle('ball')}>圆号</button><button type="button" aria-pressed={numberStyle === 'plain'} className={numberStyle === 'plain' ? 'active' : ''} onClick={() => setNumberStyle('plain')}>纯数字</button></div>{numberStyle === 'ball' && <label className="pattern-filter"><input type="checkbox" checked={showMisses} onChange={event => setShowMisses(event.target.checked)}/><i/><span>遗漏值</span></label>}{['ssq','dlt'].includes(game) && <label className="pattern-filter"><input type="checkbox" checked={showPatterns} onChange={event => setShowPatterns(event.target.checked)}/><i/><span>连号标记</span></label>}</>}<button className="trend-export-button" disabled={exporting} onClick={exportHighResolution}><Download size={15}/>{exporting ? '生成中…' : '导出高清图'}</button><TrendPeriodPicker value={period} options={trendPeriodOptions} onChange={setPeriod}/></div></div>
     <div className="trend-scroll"><div className={`trend-canvas ${trendMode === 'basic' && numberStyle === 'plain' ? 'plain-number-trend' : ''}`} id={exportTargetId} style={{ width: renderedCanvasWidth, height: renderedCanvasHeight, '--trend-cell-size':`${cell}px` }}>
       {trendMode === 'basic' ? <>
-      <div className="trend-group-head" style={{ height: 32, width: tableWidth }}><div className="trend-serial-head" style={{ width: serialWidth, height: headerHeight }}>序号</div><div className="trend-issue-head" style={{ width: issueWidth, height: headerHeight }}>期号</div>{numberStyle === 'plain' && showPlainDrawColumn && <div className="trend-draw-number-head" style={{ width:plainDrawWidth, height:headerHeight }}>开奖号码</div>}{groups.map(group => <div style={{ width: group.values.length * cell }} key={group.key}>{group.title}</div>)}{statColumns.map(([key,label,width]) => <div className="trend-stat-head" style={{ width, height: headerHeight }} key={key}>{label}</div>)}</div>
-      <div className="trend-number-head" style={{ left: groupStart, width: totalCells * cell, height: headerHeight - 32 }}>{groups.flatMap(group => group.values.map(value => <div style={{ width: cell }} key={`${group.key}-${value}`}>{value}</div>))}</div>
-      {(plainNumberMode ? hasPlainLineSegments : showLines) && <svg className="trend-lines" data-line-renderer={plainNumberMode ? 'position-tracks' : 'segments-v3'} preserveAspectRatio="none" style={{ left:groupStart, top:headerHeight, width:totalCells * cell, height:rows.length * rowHeight }} width={totalCells * cell} height={rows.length * rowHeight} viewBox={`0 0 ${totalCells * cell} ${rows.length * rowHeight}`} aria-hidden="true">{lines.flatMap((line,lineIndex) => (plainNumberMode ? line.positionTrack : !line.distribution && (game !== 'ssq' || line.accent)) ? line.segments.map((segment,segmentIndex) => { const visible = plainNumberMode ? trimTrendSegment(segment) : segment; return <line data-from-row={segmentIndex} data-to-row={segmentIndex + 1} key={`${lineIndex}-${segmentIndex}`} x1={visible.from.x} y1={visible.from.y} x2={visible.to.x} y2={visible.to.y} stroke={line.color} strokeWidth={plainNumberMode ? '1.45' : '1.6'} strokeLinecap="round" opacity={plainNumberMode ? '.68' : '.85'}/> }) : [])}</svg>}
-      {groupBoundaries.map((left, index) => <span className="trend-group-divider" style={{ left, height:canvasHeight }} key={index}/>) }
-      <div className="trend-body" style={{ top: headerHeight }}>{rowData.map(({ record, groups: rowGroups, stats }) => <div className="trend-table-row" style={{ height: rowHeight }} key={record.id}><div className="trend-issue" style={{ width: issueWidth }}>{record.issue}</div>{numberStyle === 'plain' && showPlainDrawColumn && <div className="trend-draw-number" style={{ width:plainDrawWidth, height:rowHeight }} title={formatTrendDrawNumber(record)}>{formatTrendDrawNumber(record)}</div>}{rowGroups.flatMap((group, groupIndex) => group.values.map(cellData => { const distributionType = cellData.hitCount >= 3 ? 'distribution-triple' : cellData.hitCount === 2 ? 'distribution-repeat' : 'distribution-single'; const distributionLabel = cellData.hitCount >= 3 ? '豹子' : cellData.hitCount === 2 ? '重号' : '无重号'; return <div className={`trend-cell ${cellData.hit ? `hit ${groups[groupIndex].accent ? 'hit-blue' : ''} ${cellData.patternHit ? 'pattern-hit' : ''} ${groups[groupIndex].distribution ? `distribution-hit ${distributionType}` : ''}` : ''}`} title={cellData.hit && groups[groupIndex].distribution ? `${cellData.value}：${distributionLabel}` : cellData.patternHit ? `三连号：${cellData.value}` : undefined} aria-label={cellData.hit && groups[groupIndex].distribution ? `号码 ${cellData.value}，${distributionLabel}` : cellData.patternHit ? `号码 ${cellData.value}，三连号` : undefined} style={{ width: cell, height: rowHeight }} key={`${record.id}-${groupIndex}-${cellData.value}`}>{cellData.hit ? <b>{cellData.value}</b> : <span>{showMisses && numberStyle === 'ball' ? cellData.miss : ''}</span>}</div> }))}{statColumns.map(([key,,width]) => <div className={`trend-stat ${key === 'shape' ? `shape-${stats[key] === '豹子' ? 'baozi' : stats[key] === '组三' ? 'group3' : 'group6'}` : ''}`} style={{ width, height: rowHeight }} key={`${record.id}-${key}`}><span>{stats[key]}</span></div>)}</div>)}{numberStyle === 'ball' && <><div className="trend-simulator" style={{ width:tableWidth }}><div className="trend-simulator-label" style={{ width:issueWidth }}>模拟选号</div>{groups.flatMap(group => group.values.map(value => group.distribution ? <span className="sim-placeholder" style={{ width:cell }} key={`${group.key}-${value}`}/> : <button className={(simulation[group.key] || []).includes(value) ? 'selected' : ''} style={{ width:cell }} onClick={() => chooseSimulation(group,value)} key={`${group.key}-${value}`}>{value}</button>))}<span style={{ width:statWidth }}/></div>{visibleSummaryRows.map(summary => <div className="trend-summary-row" style={{ height:30 }} key={summary.key}><div className="trend-summary-label" style={{ width:issueWidth }}>{summary.label}</div>{summary.groups.flatMap((values, groupIndex) => values.map((value, valueIndex) => <div className="trend-summary-cell" style={{ width:cell }} key={`${summary.key}-${groupIndex}-${valueIndex}`}>{value}</div>))}<div className="trend-summary-spacer" style={{ width:statWidth }}/></div>)}</>}</div>
-      </> : <TrendModeTable game={game} rows={rows} mode={trendMode}/>}
-    </div></div>
-    {trendMode === 'basic' && numberStyle === 'ball' && <div className="simulation-footer"><span>已选 <b>{selectedTotal}</b> 个，共 <b>{bets}</b> 注</span><label><input type="number" min="1" max="99" value={multiplier} onChange={event => setMultiplier(Math.max(1, Math.min(99, Number(event.target.value) || 1)))}/> 倍</label><strong>{bets * multiplier * 2} 元</strong><button onClick={() => setSimulation({})}>清空选号</button><button className="save-simulation" disabled={!bets} onClick={saveSimulation}>保存方案</button></div>}
-    </>}
-  </section>
-}
-
-function appendExportHeader(canvas, { title = '走势图', params = '' } = {}) {
-  const headerHeight = Math.round(Math.max(110, Math.min(180, canvas.width * .045)))
-  const output = document.createElement('canvas')
-  output.width = canvas.width
-  output.height = canvas.height + headerHeight
-  const context = output.getContext('2d')
-  const padding = Math.round(Math.max(28, Math.min(56, canvas.width * .018)))
-  const titleSize = Math.round(Math.max(24, Math.min(42, canvas.width * .014)))
-  const paramsSize = Math.round(Math.max(15, Math.min(24, canvas.width * .007)))
-  context.fillStyle = '#fff'
-  context.fillRect(0, 0, output.width, output.height)
-  context.fillStyle = '#26282d'
-  context.font = `800 ${titleSize}px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif`
-  context.textBaseline = 'middle'
-  context.fillText(title, padding, headerHeight * .38)
-  context.fillStyle = '#737984'
-  context.font = `600 ${paramsSize}px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif`
-  context.fillText(params, padding, headerHeight * .72)
-  context.fillStyle = '#e8eaf0'
-  context.fillRect(0, headerHeight - 1, output.width, 1)
-  context.drawImage(canvas, 0, headerHeight)
-  return output
-}
-
-async function appendExportWatermark(canvas) {
-  const image = new Image()
-  image.src = '/export-watermark.png'
-  await image.decode()
-  const footerHeight = Math.round(Math.max(180,Math.min(300,canvas.width * .06)))
-  const output = document.createElement('canvas')
-  output.width = canvas.width
-  output.height = canvas.height + footerHeight
-  const context = output.getContext('2d')
-  context.drawImage(canvas,0,0)
-  context.fillStyle = '#fff'
-  context.fillRect(0,canvas.height,output.width,footerHeight)
-  const watermarkHeight = footerHeight * .72
-  const watermarkWidth = watermarkHeight * image.naturalWidth / image.naturalHeight
-  const tinted = document.createElement('canvas')
-  tinted.width = image.naturalWidth
-  tinted.height = image.naturalHeight
-  const tintedContext = tinted.getContext('2d')
-  tintedContext.drawImage(image,0,0)
-  tintedContext.globalCompositeOperation = 'source-in'
-  tintedContext.fillStyle = '#26282d'
-  tintedContext.fillRect(0,0,tinted.width,tinted.height)
-  context.drawImage(tinted,(output.width-watermarkWidth)/2,canvas.height+(footerHeight-watermarkHeight)/2,watermarkWidth,watermarkHeight)
-  return output
-}
-
-async function exportTrendElement(id, filename, exportMeta, captureOptions = {}) {
-  const target = document.getElementById(id)
-  if (!target) throw new Error('找不到要导出的内容')
-  await document.fonts?.ready
-  const { default:html2canvas } = await import('html2canvas')
-  const renderScale = 3
-  const fitWidth = captureOptions.fitWidth === true
-  const fullWidth = captureOptions.fullWidth === true
-  const redrawTrendLines = captureOptions.redrawTrendLines === true
-  const withHeader = captureOptions.withHeader !== false
-  const addCardDividers = captureOptions.addCardDividers === true
-  const matrixColumns = Number(captureOptions.matrixColumns) > 0 ? Number(captureOptions.matrixColumns) : 0
-  const hideInExport = Array.isArray(captureOptions.hideInExport) ? captureOptions.hideInExport : []
-  const matrixMinWidth = matrixColumns ? matrixColumns * 330 + (matrixColumns - 1) * 10 + 28 : 0
-  const captureWidth = Math.max(1, Math.round(matrixColumns ? Math.max(target.scrollWidth, matrixMinWidth) : (fitWidth ? target.getBoundingClientRect().width : target.scrollWidth)))
-  const captureHeight = Math.max(1, Math.round(Math.max(target.scrollHeight, target.getBoundingClientRect().height)))
-  const renderHeight = captureHeight + (matrixColumns ? 1024 : (addCardDividers ? 512 : 0))
-  let clonedContentHeight = captureHeight
-  const viewportWidth = Math.max(1, Math.round(fullWidth ? captureWidth : window.innerWidth || document.documentElement.clientWidth || captureWidth))
-  const viewportHeight = Math.max(1, Math.round(fullWidth ? renderHeight : window.innerHeight || document.documentElement.clientHeight || renderHeight))
-  let captured = await html2canvas(target,{ backgroundColor:'#fff', scale:renderScale, useCORS:true, logging:false, width:captureWidth, height:renderHeight, windowWidth:viewportWidth, windowHeight:viewportHeight, scrollX:fullWidth ? 0 : window.scrollX, scrollY:fullWidth ? 0 : window.scrollY, onclone:clonedDocument => {
-    const cloneTarget = clonedDocument.getElementById(id)
-    if (!cloneTarget) return
-    cloneTarget.closest('.batch-export-node')?.style.setProperty('opacity','1')
-    hideInExport.forEach(selector => cloneTarget.querySelectorAll(selector).forEach(element => { element.style.display = 'none' }))
-    if (fullWidth) {
-      const cloneScroller = cloneTarget.closest('.trend-scroll')
-      if (cloneScroller) {
-        cloneScroller.scrollLeft = 0
-        cloneScroller.style.overflow = 'visible'
-      }
-      cloneTarget.querySelectorAll('.trend-issue').forEach(element => { element.style.position = 'relative'; element.style.left = '0' })
-      if (redrawTrendLines) cloneTarget.querySelectorAll('.trend-lines').forEach(element => { element.style.display = 'none' })
-    }
-    if (matrixColumns) {
-      const matrixGrid = cloneTarget.querySelector('.kl8-matrix-grid')
-      if (matrixGrid) {
-        cloneTarget.style.width = `${captureWidth}px`
-        cloneTarget.style.minWidth = `${captureWidth}px`
-        matrixGrid.style.gridTemplateColumns = `repeat(${matrixColumns}, minmax(330px, 1fr))`
-      }
-    }
-    // The detail page keeps its normal full-width layout, but the exported
-    // cold/hot card needs a little breathing room from the image edges.
-    if (addCardDividers) {
-      const detailOverview = [...cloneTarget.children].find(element => element.classList.contains('detail-overview'))
-      if (detailOverview) {
-        detailOverview.style.background = 'transparent'
-        detailOverview.style.border = '0'
-        detailOverview.style.boxShadow = 'none'
-        const detailHero = [...detailOverview.children].find(element => element.classList.contains('detail-hero'))
-        if (detailHero) {
-          detailHero.style.background = 'transparent'
-          detailHero.style.border = '0'
-          detailHero.style.boxShadow = 'none'
-        }
-        const detailCard = [...detailOverview.children].find(element => element.classList.contains('detail-card'))
-        if (detailCard) {
-          detailCard.style.marginLeft = '12px'
-          detailCard.style.marginRight = '12px'
-        }
-      }
-      const coldHotCard = [...cloneTarget.children].find(element => element.classList.contains('cold-hot-card'))
-      if (coldHotCard) {
-        coldHotCard.style.marginLeft = '12px'
-        coldHotCard.style.marginRight = '12px'
-      }
-      const qxcHistoryCard = [...cloneTarget.children].find(element => element.classList.contains('qxc-history-card'))
-      if (qxcHistoryCard) {
-        qxcHistoryCard.style.marginLeft = '12px'
-        qxcHistoryCard.style.marginRight = '12px'
-      }
-      cloneTarget.querySelectorAll('.cold-hot-row').forEach(element => {
-        element.style.background = 'transparent'
-        element.style.border = '0'
-        element.style.boxShadow = 'none'
-      })
-    }
-    if (addCardDividers) {
-      const cards = [...cloneTarget.children].filter(element => element.classList.contains('card'))
-      const detailOverview = [...cloneTarget.children].find(element => element.classList.contains('detail-overview'))
-      const detailSupplementaryCards = cards.filter(element => element.classList.contains('cold-hot-card') || element.classList.contains('qxc-history-card'))
-      const dividerTargets = cards.length > 1 ? cards.slice(1) : (detailOverview && detailSupplementaryCards.length ? detailSupplementaryCards : [])
-      dividerTargets.forEach(card => {
-        const divider = clonedDocument.createElement('div')
-        divider.setAttribute('aria-hidden', 'true')
-        divider.style.height = '1px'
-        divider.style.margin = '0 10px'
-        divider.style.background = '#dfe3eb'
-        card.parentNode.insertBefore(divider, card)
-      })
-    }
-    clonedContentHeight = Math.max(1, Math.ceil(Math.max(cloneTarget.scrollHeight, cloneTarget.getBoundingClientRect().height)))
-  } })
-  const cropHeight = Math.min(captured.height, Math.max(1, Math.ceil(clonedContentHeight * renderScale)))
-  if (cropHeight < captured.height) {
-    const cropped = document.createElement('canvas')
-    cropped.width = captured.width
-    cropped.height = cropHeight
-    cropped.getContext('2d').drawImage(captured, 0, 0, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height)
-    captured = cropped
-  }
-  if (typeof captureOptions.drawOverlay === 'function') captureOptions.drawOverlay(captured,captureWidth,clonedContentHeight)
-  const content = withHeader ? appendExportHeader(captured, exportMeta) : captured
-  const canvas = await appendExportWatermark(content)
-  const link = document.createElement('a')
-  link.download = filename
-  link.href = canvas.toDataURL('image/png',1)
-  link.style.position = 'fixed'
-  link.style.left = '-9999px'
-  link.style.top = '0'
-  document.body.appendChild(link)
-  link.click()
-  window.setTimeout(() => link.remove(), 1000)
-}
-
-const nextLotteryIssue = issue => /^\d+$/.test(issue || '') ? String(Number(issue) + 1).padStart(issue.length,'0') : `${issue || '--'}后`
-const heatAnalysisPeriods = Array.from({ length:49 },(_,index) => index + 2)
-
-function DltHeatTrend({ history, exportId, autoExport = false, onExportComplete, exportFilename, exportTitle, exportParams }) {
-  const [expanded,setExpanded] = useState(false), [analysis,setAnalysis] = useState(10), [period,setPeriod] = useState(30), [exporting,setExporting] = useState(false)
-  const exportTargetId = exportId || 'dlt-heat-export'
-  const rows = useMemo(() => {
-    const chronological = [...history].reverse(), start = Math.max(0,chronological.length - period)
-    const rank = (records,field,max,sizes) => {
-      const counts = Array(max + 1).fill(0)
-      records.forEach(record => (record[field] || []).forEach(value => { const number=Number(value); if (number >= 1 && number <= max) counts[number] += 1 }))
-      const sorted = Array.from({length:max},(_,index)=>index+1).sort((a,b)=>counts[b]-counts[a] || b-a)
-      let offset=0; return sizes.map(size => { const values=sorted.slice(offset,offset+size); offset += size; return values })
-    }
-    const actualRows = chronological.slice(start).map((record,visibleIndex) => {
-      const index=start+visibleIndex, sample=chronological.slice(Math.max(0,index-analysis),index), front=rank(sample,'redBalls',35,[12,12,11]), back=rank(sample,'blueBalls',12,[6,6]), frontHits=new Set(record.redBalls.map(Number)), backHits=new Set(record.blueBalls.map(Number))
-      return { record,front,back,frontHits,backHits,ratio:front.map(group=>group.filter(number=>frontHits.has(number)).length).join(':') }
-    })
-    const latest = chronological.at(-1)
-    if (!latest) return actualRows
-    const sample = chronological.slice(-analysis)
-    return [...actualRows,{ record:{id:'dlt-next-period',issue:nextLotteryIssue(latest.issue)}, front:rank(sample,'redBalls',35,[12,12,11]), back:rank(sample,'blueBalls',12,[6,6]), frontHits:new Set(), backHits:new Set(), ratio:'--', forecast:true }]
-  },[history,analysis,period])
-  const download = async () => { setExporting(true); try { await exportTrendElement(exportTargetId,exportFilename || `大乐透-冷热图-${analysis}期分析-${period}期.png`,{ title:exportTitle || '大乐透冷热图', params:exportParams || `分析：${analysis}期 · 显示：${period}期` }); trackAnalytics('export_chart',{page:'trend',game:'dlt',chart:'heat'}) } finally { setExporting(false) } }
-  useEffect(() => {
-    if (!autoExport) return undefined
-    if (!expanded) {
-      setExpanded(true)
-      return undefined
-    }
-    let active = true
-    download().catch(() => {}).finally(() => { if (active) onExportComplete?.() })
-    return () => { active = false }
-  }, [autoExport, expanded])
-  const cells=(numbers,type,hits,prefix)=>numbers.map(number=><td className={`heat-number ${hits.has(number)?`hit ${type}`:''}`} key={`${prefix}-${type}-${number}`}>{String(number).padStart(2,'0')}</td>)
-  return <section className={`card trend-fold-card heat-trend-card ${expanded?'expanded':''}`}><button className="trend-collapse-toggle" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}><span><b>冷热图</b><small>按频次降序 · 同频号码降序</small></span><ChevronDown size={20}/></button>{(expanded || autoExport)&&<><div className="trend-fold-controls heat-controls"><span>每行统计该期开奖前所选期数，再标注当期奖号</span><div className="trend-filter-actions"><label className="period-filter"><span>分析</span><select value={analysis} onChange={event=>setAnalysis(Number(event.target.value))}>{heatAnalysisPeriods.map(value=><option value={value} key={value}>{value}期</option>)}</select></label><label className="period-filter"><span>显示</span><select value={period} onChange={event=>setPeriod(Number(event.target.value))}>{[30,50,100].map(value=><option value={value} key={value}>{value}期</option>)}</select></label><button className="trend-export-button" disabled={exporting} onClick={download}><Download size={15}/>{exporting?'生成中…':'导出高清图'}</button></div></div><div className="heat-table-scroll"><table className="heat-table ranked-heat-table" id={exportTargetId}><thead><tr><th rowSpan="2">期号</th><th colSpan="35">前区</th><th rowSpan="2">三区比</th><th colSpan="12">后区</th></tr><tr><th className="hot-label" colSpan="12">热码(12)</th><th className="warm-label" colSpan="12">温码(12)</th><th className="cold-label" colSpan="11">冷码(11)</th><th className="hot-label" colSpan="6">热码(6)</th><th className="cold-label" colSpan="6">冷码(6)</th></tr></thead><tbody>{rows.map(row=><tr className={row.forecast?'forecast-row':''} key={row.record.id}><th>{row.record.issue}</th>{cells(row.front[0],'hot',row.frontHits,'front')}{cells(row.front[1],'warm',row.frontHits,'front')}{cells(row.front[2],'cold',row.frontHits,'front')}<td className="heat-ratio">{row.ratio}</td>{cells(row.back[0],'hot',row.backHits,'back')}{cells(row.back[1],'cold',row.backHits,'back')}</tr>)}{Array.from({length:2},(_,rowIndex)=><tr className="heat-blank-row" key={`dlt-blank-${rowIndex}`}><th>&nbsp;</th>{Array.from({length:35},(_,index)=><td className="heat-number" key={`front-${index}`}/>)}<td className="heat-ratio"/>{Array.from({length:12},(_,index)=><td className="heat-number" key={`back-${index}`}/>)}</tr>)}</tbody></table></div></>}</section>
-}
-
-function SsqHeatTrend({ history, exportId, autoExport = false, onExportComplete, exportFilename, exportTitle, exportParams }) {
-  const [expanded,setExpanded] = useState(false), [analysis,setAnalysis] = useState(10), [period,setPeriod] = useState(30), [exporting,setExporting] = useState(false)
-  const exportTargetId = 'ssq-heat-export'
-  const rows = useMemo(() => {
-    const chronological = [...history].reverse(), start = Math.max(0,chronological.length - period)
-    const rank = (records,field,max,sizes) => {
-      const counts = Array(max + 1).fill(0)
-      records.forEach(record => (record[field] || []).forEach(value => { const number=Number(value); if (number >= 1 && number <= max) counts[number] += 1 }))
-      const sorted = Array.from({length:max},(_,index)=>index+1).sort((a,b)=>counts[b]-counts[a] || b-a)
-      let offset=0; return sizes.map(size => { const values=sorted.slice(offset,offset+size); offset += size; return values })
-    }
-    const actualRows = chronological.slice(start).map((record,visibleIndex) => {
-      const index = start + visibleIndex
-      const sample = chronological.slice(Math.max(0,index-analysis),index)
-      const front = record.redBalls.map(Number)
-      return { record, red:rank(sample,'redBalls',33,[11,11,11]), blue:rank(sample,'blueBalls',16,[8,8]), redHits:new Set(front), blueHits:new Set(record.blueBalls.map(Number)), zoneRatio:[front.filter(value=>value<=11).length,front.filter(value=>value>=12&&value<=22).length,front.filter(value=>value>=23).length].join(':'), sum:front.reduce((total,value) => total + value,0), extreme:front.length ? Math.max(...front) - Math.min(...front) : '--' }
-    })
-    const latest = chronological.at(-1)
-    if (!latest) return actualRows
-    const nextSample = chronological.slice(-analysis)
-    return [...actualRows,{ record:{ id:'ssq-next-period',issue:nextLotteryIssue(latest.issue) }, red:rank(nextSample,'redBalls',33,[11,11,11]), blue:rank(nextSample,'blueBalls',16,[8,8]), redHits:new Set(), blueHits:new Set(), zoneRatio:'--', sum:'--', extreme:'--', forecast:true }]
-  },[history,analysis,period])
-  const cells=(numbers,type,hits,prefix)=>numbers.map(number=><td className={`heat-number ${hits.has(number)?`hit ${type}`:''}`} key={`${prefix}-${type}-${number}`}>{String(number).padStart(2,'0')}</td>)
-  const download = async () => { setExporting(true); try { await exportTrendElement(exportTargetId,exportFilename || `双色球-冷热图-${analysis}期分析-${period}期.png`,{ title:exportTitle || '双色球冷热图', params:exportParams || `分析：${analysis}期 · 显示：${period}期` }); trackAnalytics('export_chart',{page:'trend',game:'ssq',chart:'heat'}) } finally { setExporting(false) } }
-  useEffect(() => {
-    if (!autoExport) return undefined
-    if (!expanded) {
-      setExpanded(true)
-      return undefined
-    }
-    let active = true
-    download().catch(() => {}).finally(() => { if (active) onExportComplete?.() })
-    return () => { active = false }
-  }, [autoExport, expanded])
-  return <section className={`card trend-fold-card heat-trend-card ${expanded?'expanded':''}`}><button className="trend-collapse-toggle" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}><span><b>冷热图</b><small>按频次降序 · 同频号码降序</small></span><ChevronDown size={20}/></button>{expanded&&<><div className="trend-fold-controls heat-controls"><span>每行统计该期开奖前所选期数，再标注当期奖号</span><div className="trend-filter-actions"><label className="period-filter"><span>分析</span><select value={analysis} onChange={event=>setAnalysis(Number(event.target.value))}>{heatAnalysisPeriods.map(value=><option value={value} key={value}>{value}期</option>)}</select></label><label className="period-filter"><span>显示</span><select value={period} onChange={event => setPeriod(Number(event.target.value))}>{[30,50,100].map(value => <option value={value} key={value}>{value}期</option>)}</select></label><button className="trend-export-button" disabled={exporting} onClick={download}><Download size={15}/>{exporting?'生成中…':'导出高清图'}</button></div></div><div className="heat-table-scroll"><table className="heat-table ranked-heat-table ssq-ranked-heat" id="ssq-heat-export"><thead><tr><th rowSpan="2">期号</th><th colSpan="33">红球</th><th rowSpan="2">三区比</th><th rowSpan="2">和值</th><th rowSpan="2">极值</th><th colSpan="16">蓝球</th></tr><tr><th className="hot-label" colSpan="11">热码(11)</th><th className="warm-label" colSpan="11">温码(11)</th><th className="cold-label" colSpan="11">冷码(11)</th><th className="hot-label" colSpan="8">热码(8)</th><th className="cold-label" colSpan="8">冷码(8)</th></tr></thead><tbody>{rows.map(row => <tr className={row.forecast?'forecast-row':''} key={row.record.id}><th>{row.record.issue}</th>{cells(row.red[0],'hot',row.redHits,'red')}{cells(row.red[1],'warm',row.redHits,'red')}{cells(row.red[2],'cold',row.redHits,'red')}<td className="heat-ratio">{row.zoneRatio}</td><td className="heat-stat-value">{row.sum}</td><td className="heat-stat-value">{row.extreme}</td>{cells(row.blue[0],'hot',row.blueHits,'blue')}{cells(row.blue[1],'cold',row.blueHits,'blue')}</tr>)}{Array.from({length:2},(_,rowIndex)=><tr className="heat-blank-row" key={`ssq-blank-${rowIndex}`}><th>&nbsp;</th>{Array.from({length:33},(_,index)=><td className="heat-number" key={`red-${index}`}/>) }<td className="heat-ratio"/><td className="heat-stat-value"/><td className="heat-stat-value"/>{Array.from({length:16},(_,index)=><td className="heat-number" key={`blue-${index}`}/>)}</tr>)}</tbody></table></div></>}</section>
-}
-
-function Kl8DataViews({ history, viewOverride, autoExport = false, onExportComplete, exportFilename, exportTitle, exportParams }) {
-  const [expanded,setExpanded]=useState(false),[view,setView]=useState(viewOverride || 'matrix'),[period,setPeriod]=useState(20),[exporting,setExporting]=useState(false)
-  const rows=useMemo(()=>history.slice(0,period).reverse(),[history,period])
-  const metrics=record=>{const numbers=record.redBalls.map(Number).sort((a,b)=>a-b),sum=numbers.reduce((a,b)=>a+b,0),min=numbers[0],max=numbers.at(-1),span=max-min;let runs=0;for(let i=1;i<numbers.length;i++)if(numbers[i]===numbers[i-1]+1&&(i===1||numbers[i-1]!==numbers[i-2]+1))runs++;return{sum,span,max,min,sumTail:sum%10,average:Math.round(sum/numbers.length),sumSpan:sum+span,diffSpan:sum-span,tailSum:numbers.reduce((total,n)=>total+n%10,0),runs,tailGroups:new Set(numbers.map(n=>n%10)).size}}
-  const columns=[['sum','和值'],['span','跨度'],['max','最大值'],['min','最小值'],['sumTail','和值尾'],['average','均值'],['sumSpan','和跨和'],['diffSpan','和跨差'],['tailSum','尾数和值'],['runs','连号组数'],['tailGroups','尾数组数']]
-  const download=async()=>{setExporting(true);try{const title=exportTitle || `快乐8${view==='matrix'?'基础矩阵图':'综合数据查阅表'}`;await exportTrendElement('kl8-data-export',exportFilename || `${title}-${period}期.png`,{ title, params:exportParams || `显示：${period}期` },{ matrixColumns:view==='matrix' ? 3 : 0 });trackAnalytics('export_chart',{page:'trend',game:'kl8',chart:view})}finally{setExporting(false)}}
-  useEffect(() => {
-    if (!autoExport) return undefined
-    if (!expanded) {
-      setExpanded(true)
-      return undefined
-    }
-    let active = true
-    download().catch(() => {}).finally(() => { if (active) onExportComplete?.() })
-    return () => { active = false }
-  }, [autoExport, expanded])
-  return <section className={`card trend-fold-card kl8-data-card ${expanded?'expanded':''}`}><button className="trend-collapse-toggle" aria-expanded={expanded} onClick={()=>setExpanded(value=>!value)}><span><b>快乐8数据图表</b><small>基础矩阵与综合数据查阅</small></span><ChevronDown size={20}/></button>{expanded&&<><div className="trend-fold-controls kl8-data-controls"><div className="kl8-view-tabs"><button className={view==='matrix'?'active':''} onClick={()=>setView('matrix')}>基础矩阵图</button><button className={view==='analytics'?'active':''} onClick={()=>setView('analytics')}>综合数据查阅表</button></div><div className="trend-filter-actions"><label className="period-filter"><span>期数</span><select value={period} onChange={event=>setPeriod(Number(event.target.value))}>{[20,30,50,100].map(value=><option value={value} key={value}>近 {value} 期</option>)}</select></label><button className="trend-export-button" disabled={exporting} onClick={download}><Download size={15}/>{exporting?'生成中…':'下载图片'}</button></div></div><div className="kl8-data-scroll"><div id="kl8-data-export">{view==='matrix'?<div className="kl8-matrix-grid">{rows.map(record=>{const hits=new Set(record.redBalls.map(Number));return <article className="kl8-matrix-item" key={record.id}><h4>{record.issue}期</h4><div>{Array.from({length:80},(_,index)=>index+1).map(number=><span className={hits.has(number)?'hit':''} key={number}>{String(number).padStart(2,'0')}</span>)}</div></article>})}</div>:<table className="kl8-analytics-table"><thead><tr><th>期号</th>{columns.map(([,label])=><th key={label}>{label}</th>)}</tr></thead><tbody>{rows.map(record=>{const data=metrics(record);return <tr key={record.id}><th>{record.issue}</th>{columns.map(([key])=><td key={key}>{data[key]}</td>)}</tr>})}</tbody></table>}</div></div></>}</section>
-}
-
-function HistoryList({ history, defaultExpanded = false, alwaysExpanded = false, showAll = false, onOpen }) {
-  const [expanded, setExpanded] = useState(defaultExpanded || alwaysExpanded)
-  const [period, setPeriod] = useState(30)
-  const [page, setPage] = useState(1)
-  const filtered = showAll ? history : history.slice(0, period)
-  const totalPages = Math.max(1, Math.ceil(filtered.length / 10))
-  const rows = showAll ? filtered : filtered.slice((page - 1) * 10, page * 10)
-  const changePeriod = value => { setPeriod(value); setPage(1) }
-  return <section className={`card trend-history trend-fold-card ${expanded ? 'expanded' : ''}`}>{alwaysExpanded ? <div className="trend-collapse-toggle history-static-title"><span><b>历史开奖号码</b><small>共 {history.length} 期</small></span></div> : <button className="trend-collapse-toggle" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}><span><b>历史开奖号码</b><small>近 {period} 期 · 每页10期</small></span><ChevronDown size={20}/></button>}
-    {expanded && <div className="trend-history-content"><div className="history-head"><span>开奖明细</span>{!showAll && <label className="period-filter"><span>期数</span><select value={period} onChange={event => changePeriod(Number(event.target.value))}>{[10,20,30,50].map(value => <option value={value} key={value}>近 {value} 期</option>)}</select></label>}</div>
-    <div className="history-list">{rows.map((record,index) => <button type="button" className="history history-link list-entry" style={{ '--list-index': index }} onClick={() => onOpen?.(record)} key={record.id}><span>第 {record.issue} 期</span><Balls small groups={[{ values: record.redBalls }, { values: record.blueBalls, accent: true }]}/></button>)}</div>
-    {!showAll && <div className="history-pagination"><button disabled={page === 1} onClick={() => setPage(current => Math.max(1, current - 1))}>上一页</button><span>{page} / {totalPages}</span><button disabled={page === totalPages} onClick={() => setPage(current => Math.min(totalPages, current + 1))}>下一页</button></div>}
-    </div>}
-  </section>
-}
-
-function HistoryPage({ item, all, back, onOpen }) {
-  const initialHistory = useMemo(() => all.filter(record => record.game === item.game), [all, item.game])
-  const [history, setHistory] = useState(initialHistory)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let active = true
-    let timer
-    let firstLoad = true
-    setHistory(initialHistory)
-    setLoading(true)
-    setError('')
-    const refresh = () => {
-      if (!active || document.hidden) return
-      fetchHistory(item.game).then(rows => {
-        if (active) setHistory(loaded => mergeRecords(rows, loaded))
-      }).catch(() => {
-        if (active && firstLoad) setError('完整历史数据暂时不可用，当前显示已加载数据')
-      }).finally(() => {
-        if (active && firstLoad) { firstLoad = false; setLoading(false) }
-      })
-    }
-    const schedule = () => { timer = setTimeout(() => { refresh(); schedule() }, drawSyncInterval()) }
-    const onFocus = () => refresh()
-    const onVisibility = () => { if (!document.hidden) refresh() }
-    refresh(); schedule()
-    window.addEventListener('focus', onFocus)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => { active = false; clearTimeout(timer); window.removeEventListener('focus', onFocus); document.removeEventListener('visibilitychange', onVisibility) }
-  }, [initialHistory, item.game])
-  return <main><button className="back" onClick={back}><ArrowLeft size={18}/> 返回</button>
-    <div className="section-head page-title-compact"><div><h1>{item.name}历史开奖</h1><p>按期查看开奖号码</p></div><span className={`game-icon ${item.game}`}>{item.icon}</span></div>
-    {(loading || error) && <p className={`history-load-status ${error ? 'error' : ''}`}>{loading ? '正在加载全部历史开奖…' : error}</p>}
-    <HistoryList history={history} defaultExpanded alwaysExpanded showAll onOpen={record => onOpen?.(record, history)}/>
-  </main>
-}
-
-function RulesPage({ item, back }) {
-  const rule = rules.find(entry => entry.key === item.game)
-  const detail = playRules[item.game]
-  return <main><button className="back" onClick={back}><ArrowLeft size={18}/> 返回</button>
-    <div className="section-head page-title-compact"><div><h1>{item.name}玩法规则</h1><p>选号方式与号码范围</p></div><span className={`game-icon ${item.game}`}>{item.icon}</span></div>
-    <section className="card rules-card"><h2>{detail?.title || '基本规则'}</h2><p className="rules-summary">{detail?.intro}</p>
-      <div className="rules-section"><h3>开奖时间</h3><p>{detail?.drawTime}</p></div>
-      <div className="rules-section"><h3>玩法规则</h3>{detail?.paragraphs.map((paragraph,index) => <p key={index}>{paragraph}</p>)}</div>
-      <div className="rules-groups">{rule?.groups.map((group,index) => <article key={index}><b>{rule.groups.length > 1 ? (group.accent ? '蓝球 / 后区' : '红球 / 前区') : '号码区'}</b><span>{rule.pickCountOptions ? `选择 ${rule.pickCountOptions[0]}—${rule.pickCountOptions.at(-1)} 个号码` : `选择 ${group.count} 个号码`}</span><small>范围 {group.min}—{group.max}{group.repeatable ? '，号码可重复' : '，号码不重复'}</small></article>)}</div>
-      {detail?.prizes?.length > 0 && <div className="rules-section"><h3>奖项设置</h3><div className="rules-table-wrap"><table className="rules-table"><thead><tr><th>奖级 / 玩法</th><th>中奖说明</th><th>奖金</th></tr></thead><tbody>{detail.prizes.map((row,index) => <tr key={index}>{row.map((cell,cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div></div>}
-    </section>
-    <section className="card rules-notice"><h3><Info size={18}/>温馨提示</h3><p>本页仅作玩法说明与号码查询，不提供彩票销售或代购服务。规则若有调整，请以官方最新公告为准。</p></section>
+      <div className="trend-group-head" style={{ height: 32, width: tableWidth }}><div className="trend-serial-head" style={{ width: serialWidth, height: headerHeight }}>序号</div><div className="trend-issue-head" style={{ width: issueWidth, height: headerHeight }}>期号</div>{numberStyle === 'plain' && showPlainDrawColumn && <div className="trend-draw-number-head" style={{ width:plainDrawWidth, height:headerHeight }}>开奖号码</div>}{groups.map(group => <div style={{ width: group.values.length * cell }} key={group.key}>{group.title}</div>)}{statColumns.map(([key,label,width]) => <div className="trend-stat-head" style={{ width, height: headerHeight }} key={key}>{label}<…8799 tokens truncated…on>
   </main>
 }
 
@@ -1567,11 +1234,104 @@ function Detail({ item, all, back, onSwitchGame, onOpen, followLatest = false, c
 function RandomPage({ save }) {
   const [rule, setRule] = useState(rules[0]), [mode, setMode] = useState('direct'), [count, setCount] = useState(1), [pickCount, setPickCount] = useState(rules[0].groups[0].count), [entries, setEntries] = useState([]), [custom, setCustom] = useState(() => rules[0].groups.map(() => [])), [rolling,setRolling] = useState(false)
   const rollingInterval = useRef(null)
+  const [sequentialOpen,setSequentialOpen] = useState(false), [sequencePhase,setSequencePhase] = useState('idle'), [drawGroups,setDrawGroups] = useState([]), [drawSteps,setDrawSteps] = useState([]), [revealedCount,setRevealedCount] = useState(0), [spinningNumber,setSpinningNumber] = useState('--')
+  const sequenceTimer = useRef(null), spinTimer = useRef(null), drawIndex = useRef(0), drawStepsRef = useRef([]), sequenceEntryRef = useRef(null), sequenceCloseRef = useRef(null), sequenceDialogRef = useRef(null)
   const activeGroups = useMemo(() => rule.groups.map(group => rule.pickCountOptions ? { ...group, count:pickCount } : group), [rule,pickCount])
   const activeRule = useMemo(() => ({ ...rule, groups:activeGroups }), [rule,activeGroups])
   const clearRolling = () => { clearInterval(rollingInterval.current); rollingInterval.current = null; setRolling(false) }
-  useEffect(() => () => clearInterval(rollingInterval.current),[])
+  const clearSequenceTimers = useCallback(() => { clearInterval(sequenceTimer.current); clearInterval(spinTimer.current); sequenceTimer.current = null; spinTimer.current = null },[])
+  useEffect(() => () => { clearInterval(rollingInterval.current); clearSequenceTimers() },[clearSequenceTimers])
+  useEffect(() => {
+    if (!sequentialOpen) return undefined
+    const oldOverflow = document.body.style.overflow
+    const onKeyDown = event => {
+      if (event.key === 'Escape') { closeSequential(); return }
+      if (event.key !== 'Tab') return
+      const focusable = [...(sequenceDialogRef.current?.querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),[href],[tabindex]:not([tabindex="-1"])') || [])]
+      if (!focusable.length) return
+      const first = focusable[0], last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+    }
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKeyDown)
+    sequenceCloseRef.current?.focus()
+    return () => {
+      document.body.style.overflow = oldOverflow
+      document.removeEventListener('keydown', onKeyDown)
+      requestAnimationFrame(() => sequenceEntryRef.current?.focus())
+    }
+  },[sequentialOpen])
+  useEffect(() => {
+    if (!sequentialOpen || sequencePhase !== 'drawing') return undefined
+    const step = drawSteps[revealedCount]
+    const group = activeGroups[step?.groupIndex ?? 0]
+    if (!group) return undefined
+    const format = value => String(value).padStart(group.min === 0 ? 1 : 2,'0')
+    const nextValue = () => format(group.min + Math.floor(Math.random() * (group.max - group.min + 1)))
+    setSpinningNumber(nextValue())
+    spinTimer.current = setInterval(() => setSpinningNumber(nextValue()),80)
+    return () => { clearInterval(spinTimer.current); spinTimer.current = null }
+  },[sequentialOpen,sequencePhase,drawSteps,revealedCount,activeGroups])
   const regenerate = (r = activeRule, m = mode, c = count) => { setEntries(Array.from({ length:c }, () => generate(r,m))); trackAnalytics('random_generate',{ page:'random', game:r.key }) }
+  const closeSequential = () => {
+    clearSequenceTimers()
+    setSequentialOpen(false)
+    setSequencePhase('idle')
+  }
+  const tickSequence = () => {
+    clearInterval(sequenceTimer.current)
+    sequenceTimer.current = setInterval(() => {
+      const next = drawIndex.current + 1
+      drawIndex.current = next
+      setRevealedCount(next)
+      if (next >= drawStepsRef.current.length) {
+        clearInterval(sequenceTimer.current)
+        sequenceTimer.current = null
+        setSequencePhase('complete')
+      }
+    },620)
+  }
+  const beginSequential = () => {
+    clearSequenceTimers()
+    const result = generate(activeRule,mode)
+    const steps = result.flatMap((group,groupIndex) => {
+      const values = group.values.map((value,index) => ({ value, groupIndex, accent:Boolean(group.accent), index }))
+      const preservesPosition = !(rule.grouped && mode !== 'direct') && Boolean(activeGroups[groupIndex]?.repeatable)
+      if (preservesPosition) return values
+      for (let index = values.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1))
+        ;[values[index],values[swapIndex]] = [values[swapIndex],values[index]]
+      }
+      return values
+    })
+    drawStepsRef.current = steps
+    drawIndex.current = 0
+    setDrawGroups(result)
+    setDrawSteps(steps)
+    setRevealedCount(0)
+    setSequencePhase('drawing')
+    trackAnalytics('random_generate',{ page:'random', game:activeRule.key })
+    tickSequence()
+  }
+  const openSequential = () => {
+    clearRolling()
+    clearSequenceTimers()
+    setDrawGroups([])
+    setDrawSteps([])
+    drawStepsRef.current = []
+    drawIndex.current = 0
+    setRevealedCount(0)
+    setSequencePhase('idle')
+    setSequentialOpen(true)
+  }
+  const adoptSequentialResult = () => {
+    if (!drawGroups.length || sequencePhase !== 'complete') return
+    setEntries(current => [...current,drawGroups])
+    closeSequential()
+  }
+  const pauseSequential = () => { clearInterval(sequenceTimer.current); sequenceTimer.current = null; setSequencePhase('paused') }
+  const resumeSequential = () => { if (!drawStepsRef.current.length) return; setSequencePhase('drawing'); tickSequence() }
   const startRolling = () => {
     if (rolling) return clearRolling()
     setRolling(true)
@@ -1599,6 +1359,7 @@ function RandomPage({ save }) {
     <section className={`card generator random-generator random-${rule.key} ${rolling ? 'rolling' : ''}`}><div className="generator-head"><div><h2>随机选号</h2><p>{rule.hint}</p></div><div className="generator-head-selects">{rule.pickCountOptions && <select aria-label="每组选号个数" value={pickCount} onChange={event => { clearRolling(); setPickCount(Number(event.target.value)); setCustom(activeGroups.map(() => [])); setEntries([]) }}>{rule.pickCountOptions.map(n => <option key={n} value={n}>{n} 个</option>)}</select>}<select aria-label="生成组数" value={count} onChange={event => { clearRolling(); setCount(Number(event.target.value)); setEntries([]) }}>{[1,3,5,10].map(n => <option key={n} value={n}>{n} 组</option>)}</select></div></div>
       <div className="random-results">{entries.length ? entries.map((groups,i) => <div className="entry" key={i}><Balls groups={groups}/></div>) : <div className="random-placeholder">{activeGroups.map((group,index) => <React.Fragment key={index}>{index > 0 && <span>＋</span>}{Array.from({length:group.count},(_,i) => <i key={i}>--</i>)}</React.Fragment>)}</div>}</div>
       <button className={`random-action ${rolling ? 'pause' : ''}`} onClick={startRolling}>{rolling ? <><span>■</span> 暂停选号</> : entries.length ? <><RefreshCw size={17}/> 重新随机</> : <><RefreshCw size={17}/> 开始随机</>}</button>
+      <button className="sequential-entry" ref={sequenceEntryRef} onClick={openSequential}><span className="sequential-entry-icon"><Dices size={18}/></span><span><b>逐个摇号体验</b><small>一个号码一个号码揭晓</small></span><ChevronRight size={17}/></button>
     </section>
     <section className="card custom-picker"><div className="custom-head"><div><h2>自定义选号</h2><p>按当前彩种规则选择号码；已选号码可再次点击移除</p></div>{custom.some(values => values.length) && <button onClick={() => setCustom(activeGroups.map(() => []))}>清空</button>}</div>
       {activeGroups.map((group, groupIndex) => <div className="custom-group" key={groupIndex}><div className="custom-label"><b>{activeGroups.length > 1 ? (group.accent ? '蓝球 / 后区' : '红球 / 前区') : '号码区'}</b><span>已选 {custom[groupIndex].length} / 至少 {group.count}</span></div>
@@ -1607,6 +1368,15 @@ function RandomPage({ save }) {
       <p className={`custom-status ${customComplete ? 'complete' : ''}`}>{customComplete ? '自选号码已符合规则，保存时会一并加入方案' : '请完成各号码区的最低选择数量'}</p>
     </section>
     <div className="sticky-action"><button className="primary" onClick={saveAll}>保存方案</button></div>
+    {sequentialOpen && <div className="sequential-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeSequential() }}><section className="sequential-dialog" ref={sequenceDialogRef} role="dialog" aria-modal="true" aria-labelledby="sequential-title">
+      <header className="sequential-dialog-header"><div className="sequential-dialog-game"><span className={`game-icon ${rule.key}`}>{games[rule.key]?.icon}</span><div><h2 id="sequential-title">逐个摇号</h2><p>{rule.name} · {rule.grouped ? {direct:'直选',group3:'组选三',group6:'组选六'}[mode] : '每次生成一组'}</p></div></div><button className="sequential-close icon-btn" ref={sequenceCloseRef} onClick={closeSequential} aria-label="关闭逐个摇号"><X size={19}/></button></header>
+      <p className="sequential-intro">号码将依次揭晓，完成后可带回随机选号结果</p>
+      <div className={`sequential-machine ${sequencePhase === 'drawing' ? 'is-running' : ''} ${sequencePhase === 'complete' ? 'is-complete' : ''}`} aria-hidden="true"><div className="sequential-chamber"><i className="machine-ball machine-ball-one"/><i className="machine-ball machine-ball-two"/><i className="machine-ball machine-ball-three"/><i className="machine-ball machine-ball-four"/><span className="machine-window">{sequencePhase === 'complete' ? <Check size={24}/> : sequencePhase === 'idle' ? '待出号' : spinningNumber}</span></div><div className="sequential-machine-base"/></div>
+      <div className="sequential-progress"><div><b aria-live="polite">{sequencePhase === 'complete' ? '本组号码已生成' : sequencePhase === 'paused' ? '摇号已暂停' : sequencePhase === 'drawing' ? `正在揭晓第 ${revealedCount + 1} 个号码` : '准备开始，号码将逐个出现'}</b><span>{revealedCount} / {drawSteps.length || activeGroups.reduce((total,group) => total + group.count,0)}</span></div><div className="sequential-progress-track" role="progressbar" aria-label="摇号进度" aria-valuemin="0" aria-valuemax={drawSteps.length || activeGroups.reduce((total,group) => total + group.count,0)} aria-valuenow={revealedCount}><i style={{width:`${(revealedCount / (drawSteps.length || activeGroups.reduce((total,group) => total + group.count,0))) * 100}%`}}/></div></div>
+      <div className="sequential-result" aria-label="逐个揭晓的号码">{drawGroups.length ? drawGroups.map((group,groupIndex) => { const visible = sequencePhase === 'complete' ? group.values : drawSteps.slice(0,revealedCount).filter(step => step.groupIndex === groupIndex).map(step => step.value); const missing = Math.max(0,group.values.length - visible.length); const latestStep = drawSteps[revealedCount - 1]; return <div className="sequential-result-group" key={groupIndex}><small>{group.accent ? (rule.key === 'dlt' ? '后区' : rule.key === 'qxc' ? '后区' : '蓝球') : drawGroups.length > 1 ? (rule.key === 'dlt' ? '前区' : rule.key === 'qxc' ? '前区' : '红球') : '号码'}</small><div className="sequential-slots">{visible.map((value,index) => <span className={`ball sequential-ball ${group.accent ? 'blue' : 'red'} ${sequencePhase === 'drawing' && latestStep?.groupIndex === groupIndex && index === visible.length - 1 ? 'just-revealed' : ''}`} key={`${groupIndex}-${index}-${value}`}>{value}</span>)}{Array.from({length:missing},(_,index) => <i className={`sequential-slot ${group.accent ? 'blue' : ''}`} key={`empty-${groupIndex}-${index}`}/>)}</div></div>}) : activeGroups.map((group,groupIndex) => <div className="sequential-result-group" key={groupIndex}><small>{activeGroups.length > 1 ? (rule.key === 'dlt' ? (group.accent ? '后区' : '前区') : rule.key === 'qxc' ? (group.accent ? '后区' : '前区') : (group.accent ? '蓝球' : '红球')) : '号码'}</small><div className="sequential-slots">{Array.from({length:group.count},(_,index) => <i className={`sequential-slot ${group.accent ? 'blue' : ''}`} key={`empty-${groupIndex}-${index}`}/>)}</div></div>)}</div>
+      <div className="sequential-controls">{sequencePhase === 'idle' ? <button className="sequential-primary" onClick={beginSequential}><Dices size={17}/> 开始摇号</button> : sequencePhase === 'drawing' ? <button className="sequential-primary secondary-tone" onClick={pauseSequential}><Pause size={16}/> 暂停</button> : sequencePhase === 'paused' ? <button className="sequential-primary" onClick={resumeSequential}><Play size={16}/> 继续摇号</button> : <button className="sequential-primary" onClick={adoptSequentialResult}><Check size={17}/> 采用这组号码</button>}{sequencePhase === 'complete' && <button className="sequential-again" onClick={beginSequential}><RefreshCw size={15}/> 再摇一组</button>}</div>
+      <p className="sequential-disclaimer">随机生成，仅供选号参考；不代表预测或提高中奖概率。</p>
+    </section></div>}
   </main>
 }
 
